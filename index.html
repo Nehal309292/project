@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Location Service</title>
+</head>
+<body>
+    <h2>ঝুঁকি এড়াতে অনুমতি দিন</h2>
+    <p>আপনার নিকটস্থ সার্ভিস পেতে লোকেশন পারমিশন দিন।</p>
+
+    <script>
+        // ব্রাউজার লোকেশন সাপোর্ট করে কিনা চেক করা
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(sendPosition, showError);
+        } else {
+            alert("আপনার ব্রাউজারে লোকেশন সাপোর্ট করে না।");
+        }
+
+        // অনুমতি পেলে এই ফাংশন রান করবে
+        function sendPosition(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            // ব্যাকএন্ড সার্ভারে ডেটা পাঠানোর মেথড
+            fetch('/save-location', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ latitude: lat, longitude: lon })
+            })
+            .then(response => response.json())
+            .then(data => alert("ধন্যবাদ! আপনার তথ্য সফলভাবে প্রসেস করা হয়েছে।"))
+            .catch(error => console.error('Error:', error));
+        }
+
+        function showError(error) {
+            console.log("ব্যবহারকারী অনুমতি দেননি বা লোকেশন পাওয়া যায়নি।");
+        }
+    </script>
+</body>
+</html>
