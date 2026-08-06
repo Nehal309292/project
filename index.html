@@ -1,42 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Location Service</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live location share</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      width: 420px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+      width: 100%;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    #status {
+      margin-top: 12px;
+      color: #444;
+    }
+  </style>
 </head>
 <body>
-    <h2>ঝুঁকি এড়াতে অনুমতি দিন</h2>
-    <p>আপনার নিকটস্থ সার্ভিস পেতে লোকেশন পারমিশন দিন।</p>
+  <div class="card">
+    <h2>Share my live location</h2>
+    <p>Press the button below and allow location access.</p>
 
-    <script>
-        // ব্রাউজার লোকেশন সাপোর্ট করে কিনা চেক করা
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(sendPosition, showError);
-        } else {
-            alert("আপনার ব্রাউজারে লোকেশন সাপোর্ট করে না।");
-        }
+    <button onclick="shareLocation()">Share my location</button>
 
-        // অনুমতি পেলে এই ফাংশন রান করবে
-        function sendPosition(position) {
-            const lat = position.coords.latitude;
-            const lon = position.coords.longitude;
+    <input id="locationLink" readonly placeholder="Location link will appear here">
 
-            // ব্যাকএন্ড সার্ভারে ডেটা পাঠানোর মেথড
-            fetch('/save-location', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ latitude: lat, longitude: lon })
-            })
-            .then(response => response.json())
-            .then(data => alert("ধন্যবাদ! আপনার তথ্য সফলভাবে প্রসেস করা হয়েছে।"))
-            .catch(error => console.error('Error:', error));
-        }
+    <button onclick="copyLink()">Copy location link</button>
 
-        function showError(error) {
-            console.log("ব্যবহারকারী অনুমতি দেননি বা লোকেশন পাওয়া যায়নি।");
-        }
-    </script>
+    <p id="status"></p>
+  </div>
+
+<script>
+function shareLocation() {
+  const status = document.getElementById('status');
+
+  if (!navigator.geolocation) {
+    status.textContent = 'Geolocation is not supported on this device.';
+    return;
+  }
+
+  status.textContent = 'Requesting location permission...';
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      const mapLink = `https://maps.google.com/?q=${lat},${lon}`;
+      document.getElementById('locationLink').value = mapLink;
+
+      status.textContent = 'Location link generated successfully.';
+    },
+    (error) => {
+      if (error.code === error.PERMISSION_DENIED) {
+        status.textContent = 'Location permission was denied.';
+      } else {
+        status.textContent = 'Unable to get location.';
+      }
+    }
+  );
+}
+
+function copyLink() {
+  const input = document.getElementById('locationLink');
+  if (!input.value) {
+    alert('Generate a location link first.');
+    return;
+  }
+  input.select();
+  document.execCommand('copy');
+  alert('Location link copied.');
+}
+</script>
 </body>
 </html>
